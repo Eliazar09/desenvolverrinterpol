@@ -8,7 +8,7 @@ Roda 100% offline no navegador — sem servidor, sem build, sem dependências.
 
 ## Como usar
 
-Abra `app/index.html` no navegador (duplo clique já funciona).
+Abra `index.html` no navegador (duplo clique já funciona).
 
 Digite um nome no campo. A busca é instantânea e compara a consulta contra:
 
@@ -47,7 +47,7 @@ para repetir a busca. O botão *Apagar histórico* limpa tudo.
 
 Nomes em listas de sanção vêm transliterados do árabe, russo, coreano etc. — a mesma pessoa
 aparece como *Mohamed*, *Muhammad* ou *Mohammed*. Comparar texto puro não serve. O motor
-(`app/js/busca.js`) faz, em ordem:
+(`js/busca.js`) faz, em ordem:
 
 1. **Normalização** — remove acentos, pontuação e caixa.
 2. **Comparação token a token**, cada palavra da consulta contra cada palavra do alvo:
@@ -78,22 +78,31 @@ busca por grafias distantes; subir reduz falsos positivos.
 ## Estrutura
 
 ```
-FBI/
-├── app/
-│   ├── index.html          página única
-│   ├── css/estilo.css      tema, componentes, impressão
-│   ├── img/logo.png        logo Desenvolve Roraima
-│   ├── js/busca.js         motor de comparação (sem dependência de DOM)
-│   ├── js/app.js           interface: render, recibo, histórico, dossiê
-│   └── data/
-│       ├── lista.js        base gerada (carregada via <script>)
-│       └── lista.json      mesma base, para consumo por outros sistemas
+├── index.html              página única (raiz, para o deploy servir direto)
+├── css/estilo.css          tema, componentes, impressão
+├── img/logo.png            logo Desenvolve Roraima
+├── js/busca.js             motor de comparação (sem dependência de DOM)
+├── js/app.js               interface: render, recibo, histórico, dossiê
+├── data/
+│   ├── lista.js            base gerada (carregada via <script>)
+│   └── lista.json          mesma base, para consumo por outros sistemas
 ├── tools/parse-list.js     conversor do HTML oficial da ONU → base
 └── _extract/               HTML original descompactado do .zip
 ```
 
+O `index.html` fica na **raiz** de propósito: é onde Vercel, Netlify e GitHub Pages procuram
+a página inicial. Com ele numa subpasta, o endereço do deploy responde 404.
+
 `lista.js` é usado em vez de `fetch()` de JSON porque o navegador bloqueia requisições
-`file://` — assim a página funciona com duplo clique, sem servidor local.
+`file://` — assim a página também funciona com duplo clique, sem servidor local.
+
+## Publicação
+
+O projeto é estático puro: sem build, sem dependências, sem variáveis de ambiente.
+
+- **Vercel** — importe o repositório e mande implantar. Framework: *Other*. Deixe
+  *Root Directory* em branco (a raiz) e *Build Command* / *Output Directory* vazios.
+- **GitHub Pages** — *Settings → Pages*, origem `main` / raiz.
 
 ## Atualizando a base
 
@@ -108,7 +117,7 @@ A lista da ONU muda com frequência. Para atualizar:
 node tools/parse-list.js "caminho/para/consolidatedLegacyByNAME.html"
 ```
 
-O script regrava `app/data/lista.js` e `app/data/lista.json` e imprime um resumo.
+O script regrava `data/lista.js` e `data/lista.json` e imprime um resumo.
 
 ### Base atual
 

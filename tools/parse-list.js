@@ -9,7 +9,7 @@ const path = require('path');
 
 const SRC = process.argv[2] ||
   path.join(__dirname, '..', '_extract', 'consolidatedLegacyByNAME (3) - Copia.html');
-const OUT_DIR = path.join(__dirname, '..', 'app', 'data');
+const OUT_DIR = path.join(__dirname, '..', 'data');
 
 const COMITES = {
   QD: 'ISIL (Da’esh) e Al-Qaida',
