@@ -1,0 +1,12 @@
+# HTML original descompactado do .zip — regenerável, não precisa versionar
+_extract/
+
+# temporários de teste
+app/_*.html
+
+# sistema / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+node_modules/

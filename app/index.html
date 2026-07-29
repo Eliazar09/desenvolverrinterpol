@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triagem de Sanções · Lista do CSNU / INTERPOL</title>
+<meta name="description" content="Consulta de nomes na Lista Consolidada de Sanções do Conselho de Segurança das Nações Unidas, com link para as Notificações Especiais INTERPOL-ONU.">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+<!-- ====================== CABEÇALHO ====================== -->
+<header class="topo">
+  <div class="topo__interno">
+    <div class="topo__marca">
+      <img src="img/logo.png" alt="Desenvolve Roraima" class="topo__logo">
+      <div class="topo__divisa" aria-hidden="true"></div>
+      <div class="topo__titulo">
+        <h1>Triagem de Sanções</h1>
+        <p>Lista Consolidada do Conselho de Segurança das Nações Unidas</p>
+      </div>
+    </div>
+
+    <dl class="topo__meta">
+      <div><dt>Registros</dt><dd id="metaTotal">—</dd></div>
+      <div><dt>Indivíduos</dt><dd id="metaIndiv">—</dd></div>
+      <div><dt>Entidades</dt><dd id="metaEnt">—</dd></div>
+      <div><dt>Base de</dt><dd id="metaData">—</dd></div>
+    </dl>
+  </div>
+  <div class="topo__faixa" aria-hidden="true"></div>
+</header>
+
+<main class="palco">
+
+  <!-- ====================== CONSULTA ====================== -->
+  <section class="console" aria-label="Consulta">
+    <label class="console__rotulo" for="campoBusca">
+      <span class="lampada" id="lampada" data-estado="ocioso"></span>
+      Nome, apelido, referência ONU ou nº de documento
+    </label>
+
+    <div class="console__campo">
+      <span class="console__prompt" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>
+        </svg>
+      </span>
+      <input id="campoBusca" type="search" autocomplete="off" spellcheck="false"
+             placeholder="digite um nome para verificar" aria-describedby="statusBusca">
+      <button class="console__limpar" id="btnLimpar" type="button" hidden aria-label="Limpar consulta">limpar</button>
+    </div>
+
+    <p class="console__status" id="statusBusca" role="status" aria-live="polite">
+      Aguardando consulta — pressione <kbd>/</kbd> para focar o campo.
+    </p>
+  </section>
+
+  <!-- ====================== FILTROS ====================== -->
+  <section class="filtros" aria-label="Filtros">
+    <div class="filtros__grupo" role="group" aria-label="Tipo de registro">
+      <button class="chip is-ativo" data-tipo="todos" type="button">Todos</button>
+      <button class="chip" data-tipo="individuo" type="button">Indivíduos</button>
+      <button class="chip" data-tipo="entidade" type="button">Entidades</button>
+    </div>
+
+    <div class="filtros__grupo">
+      <label class="campo-sel">
+        <span>Comitê</span>
+        <select id="filtroComite"><option value="todos">Todos os regimes</option></select>
+      </label>
+
+      <label class="campo-sel campo-sel--faixa">
+        <span>Sensibilidade <b id="valorCorte">45</b></span>
+        <input id="filtroCorte" type="range" min="30" max="90" step="5" value="45">
+      </label>
+
+      <label class="alternador">
+        <input id="filtroInterpol" type="checkbox">
+        <span class="alternador__pista" aria-hidden="true"></span>
+        <span>Só com notificação INTERPOL</span>
+      </label>
+    </div>
+  </section>
+
+  <!-- ====================== RECIBO DA CONSULTA ====================== -->
+  <section class="recibo" id="recibo" hidden aria-label="Resultado da consulta">
+    <header class="recibo__topo">
+      <img src="img/logo.png" alt="Desenvolve Roraima" class="recibo__logo">
+      <h2>Resultado da consulta à Lista do Conselho de Segurança das Nações Unidas — CSNU</h2>
+    </header>
+
+    <div class="recibo__corpo">
+      <div class="recibo__grade">
+        <div class="recibo__campo">
+          <span>Data</span>
+          <strong id="reciboData">—</strong>
+        </div>
+        <div class="recibo__campo">
+          <span>Hora</span>
+          <strong id="reciboHora">—</strong>
+        </div>
+        <div class="recibo__campo recibo__campo--largo">
+          <span>Nome consultado</span>
+          <strong id="reciboNome">—</strong>
+        </div>
+      </div>
+
+      <div class="recibo__veredito" id="reciboVeredito">
+        <span class="recibo__selo" id="reciboSelo">—</span>
+        <p id="reciboDetalhe"></p>
+      </div>
+    </div>
+
+    <footer class="recibo__rodape">
+      <span>Base: Lista Consolidada do CSNU, gerada em <b id="reciboBase">—</b>.</span>
+      <button class="botao botao--mudo" type="button" id="btnImprimirRecibo">Imprimir consulta</button>
+    </footer>
+  </section>
+
+  <!-- ====================== RESULTADOS ====================== -->
+  <section class="resultados" aria-label="Registros encontrados">
+    <div class="resultados__cabeca" id="cabecaResultados" hidden>
+      <h2 id="tituloResultados">Resultados</h2>
+      <span class="resultados__contagem" id="contagemResultados"></span>
+    </div>
+
+    <div id="listaResultados" class="lista"></div>
+
+    <!-- estado inicial -->
+    <div class="vazio" id="estadoInicial">
+      <div class="vazio__arte" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <h2>Base carregada e pronta</h2>
+      <p>
+        Digite o nome de uma pessoa ou organização. A comparação é feita contra o nome
+        oficial, todas as grafias alternativas registradas, números de documento e a
+        referência do Comitê — tolerando variações de transliteração
+        (<em>Mohamed / Muhammad / Mohammed</em>).
+      </p>
+      <div class="vazio__exemplos">
+        <span>Experimente:</span>
+        <button class="chip chip--fantasma" data-exemplo="Abdelmalek Droukdel" type="button">Abdelmalek Droukdel</button>
+        <button class="chip chip--fantasma" data-exemplo="Kim Jong" type="button">Kim Jong</button>
+        <button class="chip chip--fantasma" data-exemplo="QDi.371" type="button">QDi.371</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== CONSULTAS SALVAS ====================== -->
+  <section class="salvas" id="salvas" hidden aria-label="Consultas salvas">
+    <div class="salvas__cabeca">
+      <h2>Últimas 10 consultas</h2>
+      <button class="botao botao--mudo" type="button" id="btnApagarSalvas">Apagar histórico</button>
+    </div>
+    <ol class="salvas__lista" id="salvasLista"></ol>
+    <p class="salvas__nota">Salvas neste navegador ao pressionar <kbd>Enter</kbd> na consulta. Clique numa linha para repetir a busca.</p>
+  </section>
+
+  <p class="aviso">
+    <b>Atenção:</b> a semelhança de nomes <u>não</u> confirma identidade. Toda correspondência
+    exige verificação documental (data e local de nascimento, nacionalidade, documento) e
+    conferência na fonte oficial antes de qualquer decisão. Dados extraídos da Lista
+    Consolidada do Conselho de Segurança das Nações Unidas — esta ferramenta é um apoio de
+    triagem, não uma fonte jurídica.
+  </p>
+</main>
+
+<!-- ====================== DOSSIÊ ====================== -->
+<div class="cortina" id="cortina" hidden></div>
+<aside class="dossie" id="dossie" hidden aria-labelledby="dossieNome" role="dialog" aria-modal="true">
+  <div class="dossie__conteudo" id="dossieConteudo"></div>
+</aside>
+
+<script src="data/lista.js"></script>
+<script src="js/busca.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
