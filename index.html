@@ -21,7 +21,8 @@
       <div class="topo__divisa" aria-hidden="true"></div>
       <div class="topo__titulo">
         <h1>Triagem de Sanções</h1>
-        <p>Lista Consolidada do Conselho de Segurança das Nações Unidas</p>
+        <p>Lista Consolidada do Conselho de Segurança das Nações Unidas
+           <span class="selo-pep">+ PEP · Pessoas Expostas Politicamente</span></p>
       </div>
     </div>
 
@@ -91,7 +92,9 @@
   <section class="recibo" id="recibo" hidden aria-label="Resultado da consulta">
     <header class="recibo__topo">
       <img src="img/logo.png" alt="Desenvolve Roraima" class="recibo__logo">
-      <h2>Resultado da consulta à Lista do Conselho de Segurança das Nações Unidas — CSNU</h2>
+      <h2>Resultado da consulta à Lista do Conselho de Segurança das Nações Unidas — CSNU
+        <span class="selo-pep">+ PEP · Pessoas Expostas Politicamente</span>
+      </h2>
     </header>
 
     <div class="recibo__corpo">
@@ -110,14 +113,24 @@
         </div>
       </div>
 
-      <div class="recibo__veredito" id="reciboVeredito">
-        <span class="recibo__selo" id="reciboSelo">—</span>
-        <p id="reciboDetalhe"></p>
+      <div class="recibo__vereditos">
+        <div class="recibo__veredito" id="reciboCsnu">
+          <span class="recibo__fonte">Sanções · Lista Consolidada do CSNU</span>
+          <span class="recibo__selo" id="reciboSelo">—</span>
+          <p id="reciboDetalhe"></p>
+        </div>
+
+        <div class="recibo__veredito" id="reciboPep">
+          <span class="recibo__fonte">PEP · Pessoas Expostas Politicamente</span>
+          <span class="recibo__selo" id="reciboSeloPep">—</span>
+          <p id="reciboDetalhePep"></p>
+        </div>
       </div>
     </div>
 
     <footer class="recibo__rodape">
-      <span>Base: Lista Consolidada do CSNU, gerada em <b id="reciboBase">—</b>.</span>
+      <span>Bases: Lista Consolidada do CSNU gerada em <b id="reciboBase">—</b> ·
+            PEP com <b id="reciboBasePep">—</b> pessoas (Portal da Transparência).</span>
       <button class="botao botao--mudo" type="button" id="btnImprimirRecibo">Imprimir consulta</button>
     </footer>
   </section>
@@ -152,6 +165,38 @@
     </div>
   </section>
 
+  <!-- ====================== RESULTADOS PEP ====================== -->
+  <section class="pep" id="pep" hidden aria-label="Pessoas Expostas Politicamente">
+    <div class="resultados__cabeca">
+      <h2>Pessoas Expostas Politicamente — PEP</h2>
+      <span class="resultados__contagem" id="pepContagem"></span>
+    </div>
+
+    <p class="pep__carregando" id="pepCarregando" hidden>
+      <span class="pep__barra"><i id="pepProgresso"></i></span>
+      <span id="pepCarregandoTexto">Carregando base PEP…</span>
+    </p>
+
+    <div id="pepNomes" class="lista"></div>
+
+    <div id="pepBlocoSobrenome" hidden>
+      <div class="pep__subcabeca">
+        <h3>Mesmo sobrenome: <b id="pepSobrenome"></b></h3>
+        <span id="pepSobrenomeContagem"></span>
+      </div>
+      <p class="pep__nota">
+        Coincidência de sobrenome <b>não</b> indica parentesco nem vínculo — é um indício para
+        checagem de <i>pessoa relacionada a PEP</i>. Confirme grau de parentesco ou relação
+        societária antes de classificar.
+      </p>
+      <div id="pepSobrenomes" class="lista"></div>
+    </div>
+
+    <p class="pep__vazio" id="pepVazio" hidden>
+      Nenhuma pessoa exposta politicamente encontrada para este nome.
+    </p>
+  </section>
+
   <!-- ====================== CONSULTAS SALVAS ====================== -->
   <section class="salvas" id="salvas" hidden aria-label="Consultas salvas">
     <div class="salvas__cabeca">
@@ -166,8 +211,10 @@
     <b>Atenção:</b> a semelhança de nomes <u>não</u> confirma identidade. Toda correspondência
     exige verificação documental (data e local de nascimento, nacionalidade, documento) e
     conferência na fonte oficial antes de qualquer decisão. Dados extraídos da Lista
-    Consolidada do Conselho de Segurança das Nações Unidas — esta ferramenta é um apoio de
-    triagem, não uma fonte jurídica.
+    Consolidada do Conselho de Segurança das Nações Unidas e da lista de Pessoas Expostas
+    Politicamente do Portal da Transparência — esta ferramenta é um apoio de triagem, não uma
+    fonte jurídica. <b>Ser PEP não é irregularidade:</b> apenas exige diligência reforçada,
+    nos termos da Circular BCB 3.978/2020 e da Resolução COAF 40/2021.
   </p>
 </main>
 
@@ -179,6 +226,9 @@
 
 <script src="data/lista.js"></script>
 <script src="js/busca.js"></script>
+<script src="js/pep.js"></script>
 <script src="js/app.js"></script>
+<!-- data/pep.js (8,8 MB) é carregado pelo app depois da primeira pintura -->
+
 </body>
 </html>

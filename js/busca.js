@@ -79,18 +79,30 @@
     return linha[lb];
   }
 
-  /** Semelhança entre dois tokens: 0 a 1. */
+  /**
+   * Semelhança entre dois tokens: 0 a 1.
+   *
+   * A chave fonética só vale a partir de 3 consoantes: nomes curtos produzem
+   * chaves genéricas demais (MARIA, MOURÃO e MOREIRA viram "MR"; SOUZA vira
+   * "S") e casariam com meio mundo.
+   */
   function compararToken(a, b) {
     if (a === b) return 1;
     var menor = Math.min(a.length, b.length);
     if (menor >= 3 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) return 0.92;
+
     var limite = menor <= 4 ? 1 : menor <= 7 ? 2 : 3;
     var d = distancia(a, b, limite);
     if (d <= limite) {
       var sim = 1 - d / Math.max(a.length, b.length);
-      if (sim >= 0.7) return Math.min(0.9, sim);
+      if (sim >= 0.78) return Math.min(0.9, sim);
     }
-    if (menor >= 4 && chaveFonetica(a) === chaveFonetica(b)) return 0.85;
+
+    if (menor >= 4) {
+      var chave = chaveFonetica(a);
+      if (chave.length >= 3 && chave === chaveFonetica(b) &&
+          Math.abs(a.length - b.length) <= 3) return 0.85;
+    }
     return 0;
   }
 
@@ -245,6 +257,10 @@
     chaveFonetica: chaveFonetica,
     construirIndice: construirIndice,
     triar: triar,
-    faixaDe: faixaDe
+    faixaDe: faixaDe,
+    // reaproveitados pela triagem PEP (js/pep.js)
+    pontuar: pontuarVariante,
+    compararToken: compararToken,
+    ehParticula: function (token) { return !!RUIDO[token]; }
   };
 })(window);

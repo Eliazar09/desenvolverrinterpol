@@ -435,28 +435,58 @@ mark {
   letter-spacing: -.01em;
 }
 
-.recibo__veredito { display: flex; align-items: center; gap: 16px; padding-top: 18px; flex-wrap: wrap; }
+.recibo__vereditos { display: flex; flex-direction: column; gap: 14px; padding-top: 18px; }
+
+.recibo__veredito {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 6px 16px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid var(--linha);
+  border-left: 3px solid var(--linha-forte);
+  border-radius: var(--raio);
+  background: var(--fundo);
+}
+
+.recibo__fonte {
+  grid-column: 1 / -1;
+  font-family: var(--fonte-mono);
+  font-size: 9.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--cinza-claro);
+}
+
+.veredito--limpo   { border-left-color: var(--verde); }
+.veredito--atencao { border-left-color: var(--media); }
+.veredito--achado  { border-left-color: var(--alta); }
+.veredito--neutro  { border-left-color: var(--linha-forte); }
+
+.veredito--limpo   .recibo__selo { color: var(--verde-escuro); background: var(--verde-claro); }
+.veredito--atencao .recibo__selo { color: var(--media); background: #fff6e3; }
+.veredito--achado  .recibo__selo { color: var(--alta); background: #fdeceb; }
+.veredito--neutro  .recibo__selo { color: var(--cinza); background: var(--fundo-2); }
 
 .recibo__selo {
   font-family: var(--fonte-display);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
-  letter-spacing: .08em;
+  letter-spacing: .06em;
   text-transform: uppercase;
-  padding: 9px 16px;
+  padding: 8px 14px;
   border: 2px solid currentColor;
   border-radius: var(--raio);
-  white-space: nowrap;
+  text-align: center;
 }
 
 .recibo__veredito p { margin: 0; font-size: 13.5px; color: var(--grafite); flex: 1; min-width: 220px; }
 
-.recibo--limpo   .recibo__selo { color: var(--verde-escuro); background: var(--verde-claro); }
-.recibo--atencao .recibo__selo { color: var(--media); background: #fff6e3; }
-.recibo--achado  .recibo__selo { color: var(--alta); background: #fdeceb; }
-
+/* a cor de cada selo vem do veredito daquele bloco (.veredito--*), não do
+   recibo inteiro — as duas listas podem ter resultados diferentes */
 .recibo--limpo   { border-color: var(--verde); }
 .recibo--atencao { border-color: var(--media); }
+.recibo--achado  { border-color: var(--alta); }
 
 .recibo__rodape {
   display: flex;
@@ -647,6 +677,129 @@ mark {
   color: var(--cinza-claro);
 }
 
+/* ====================== PEP ====================== */
+
+/* selo "+ PEP" ao lado dos títulos */
+.selo-pep {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border: 1px solid var(--ciano);
+  border-radius: var(--raio);
+  background: #e7f7fa;
+  color: var(--ciano-escuro);
+  font-family: var(--fonte-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.recibo__topo .selo-pep { font-size: 9px; }
+
+.pep { margin-top: 34px; }
+
+.pep .resultados__cabeca { border-bottom-color: var(--ciano); }
+
+.pep__carregando {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border: 1px dashed var(--linha-forte);
+  border-radius: var(--raio);
+  font-family: var(--fonte-mono);
+  font-size: 11.5px;
+  color: var(--cinza);
+  background: var(--fundo-2);
+}
+
+.pep__barra {
+  flex: none;
+  width: 120px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--linha-forte);
+  overflow: hidden;
+}
+.pep__barra i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--ciano);
+  transition: width .2s linear;
+}
+
+.pep__subcabeca {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 26px 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.pep__subcabeca h3 {
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--preto);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.pep__subcabeca b { color: var(--ciano-escuro); }
+
+.pep__subcabeca span {
+  font-family: var(--fonte-mono);
+  font-size: 11px;
+  color: var(--cinza);
+}
+
+.pep__nota {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--ciano);
+  background: #f2fbfd;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--grafite);
+}
+.pep__nota b { color: var(--preto); }
+.pep__nota i { font-style: normal; font-family: var(--fonte-mono); font-size: .92em; }
+
+.pep__vazio {
+  margin: 0;
+  padding: 20px;
+  border: 1px dashed var(--linha-forte);
+  border-radius: var(--raio);
+  text-align: center;
+  color: var(--cinza);
+  font-size: 13.5px;
+  background: var(--fundo-2);
+}
+
+/* cartão PEP: a cor indica a situação do mandato, não gravidade criminal */
+.achado--pep { cursor: default; }
+.achado--pep:hover { transform: none; box-shadow: none; border-color: var(--linha); }
+.achado--pep .achado__nota b { color: var(--preto); }
+.achado--pep .achado__linha + .achado__linha { margin-top: 2px; }
+
+.achado__extras {
+  font-family: var(--fonte-mono);
+  font-size: 10.5px;
+  color: var(--ciano-escuro);
+}
+
+.pep-exercicio { --nivel: var(--media); }
+.pep-carencia  { --nivel: var(--ciano-escuro); }
+.pep-encerrado { --nivel: var(--residual); }
+
 /* ====================== CONSULTAS SALVAS ====================== */
 
 .salvas {
@@ -671,7 +824,7 @@ mark {
 
 .salvas__item {
   display: grid;
-  grid-template-columns: 26px 1fr 150px 200px;
+  grid-template-columns: 26px 1fr 150px minmax(230px, auto);
   gap: 14px;
   align-items: center;
   width: 100%;
@@ -706,8 +859,9 @@ mark {
 
 .salvas__quando { font-family: var(--fonte-mono); font-size: 11px; color: var(--cinza); }
 
+.salvas__saidas { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+
 .salvas__saida {
-  justify-self: end;
   font-family: var(--fonte-mono);
   font-size: 9.5px;
   font-weight: 500;

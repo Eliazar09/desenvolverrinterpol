@@ -19,7 +19,10 @@
     comite: 'todos',
     corte: 45,
     somenteInterpol: false,
-    resultados: []
+    resultados: [],
+    pep: null,          // resultado da última triagem PEP
+    indicePep: null,    // índice invertido, construído em lotes
+    pepEstado: 'ocioso' // ocioso | carregando | indexando | pronto | erro
   };
 
   /* ---------- atalhos de DOM ---------- */
@@ -111,17 +114,23 @@
 
     var t = agora();
     var achados = estado.resultados;
-    var v = veredito(achados);
+    var vCsnu = veredito(achados);
+    var vPep = vereditoPep();
 
     recibo.hidden = false;
-    recibo.className = 'recibo recibo--' + v.classe;
+    // a moldura do recibo reflete o pior dos dois vereditos
+    recibo.className = 'recibo recibo--' +
+      (GRAVIDADE[vPep.classe] > GRAVIDADE[vCsnu.classe] ? vPep.classe : vCsnu.classe);
+
     $('reciboData').textContent = t.data;
     $('reciboHora').textContent = t.hora;
     $('reciboNome').textContent = termo;
     $('reciboBase').textContent = meta.geradoEm || '—';
-    $('reciboSelo').textContent = v.selo;
 
-    if (v.classe === 'limpo') {
+    $('reciboCsnu').className = 'recibo__veredito veredito--' + vCsnu.classe;
+    $('reciboSelo').textContent = vCsnu.selo;
+
+    if (vCsnu.classe === 'limpo') {
       $('reciboDetalhe').textContent = achados.length
         ? achados.length + ' registro(s) com semelhança apenas remota (abaixo de 55 pontos), ' +
           'sem correspondência relevante para o nome consultado.'
@@ -135,7 +144,13 @@
         escapar(topo.registro.nome) + ' · ' + escapar(topo.registro.ref) +
         '. Verificação documental obrigatória antes de qualquer decisão.';
     }
+
+    $('reciboPep').className = 'recibo__veredito veredito--' + vPep.classe;
+    $('reciboSeloPep').textContent = vPep.selo;
+    $('reciboDetalhePep').textContent = vPep.detalhe;
   }
+
+  var GRAVIDADE = { neutro: 0, limpo: 0, atencao: 1, achado: 2 };
 
   /**
    * Traduz a melhor pontuação em veredito. Semelhança remota (< 55) não é
@@ -146,6 +161,72 @@
     if (topo >= 72) return { classe: 'achado',  selo: 'Consta possível correspondência' };
     if (topo >= 55) return { classe: 'atencao', selo: 'Verificar semelhança' };
     return { classe: 'limpo', selo: 'Nada consta' };
+  }
+
+  /* ---------- base PEP: carga diferida e indexação em lotes ---------- */
+
+  var LOTE_PEP = 6000;
+
+  function carregarPep() {
+    estado.pepEstado = 'carregando';
+    mostrarProgressoPep(0, 'Baixando base PEP…');
+
+    var tag = document.createElement('script');
+    tag.src = 'data/pep.js';
+    tag.async = true;
+    tag.onload = function () {
+      if (!window.PEP_PESSOAS || !window.PEP_PESSOAS.length) { falhaPep(); return; }
+      estado.pepEstado = 'indexando';
+      estado.indicePep = window.TriagemPep.criarIndice(window.PEP_PESSOAS);
+      $('reciboBasePep').textContent = (window.PEP_META.pessoas || 0).toLocaleString('pt-BR');
+      indexarPep();
+    };
+    tag.onerror = falhaPep;
+    document.body.appendChild(tag);
+  }
+
+  function falhaPep() {
+    estado.pepEstado = 'erro';
+    $('pepCarregando').hidden = false;
+    $('pepProgresso').style.width = '100%';
+    $('pepCarregandoTexto').textContent =
+      'Não foi possível carregar data/pep.js — a triagem PEP ficou indisponível.';
+  }
+
+  /** Indexa em fatias para não travar a interface durante a construção. */
+  function indexarPep() {
+    var pronto = window.TriagemPep.indexarLote(estado.indicePep, LOTE_PEP);
+    var total = estado.indicePep.pessoas.length;
+    var feito = estado.indicePep.progresso;
+
+    mostrarProgressoPep(feito / total,
+      'Indexando base PEP… ' + feito.toLocaleString('pt-BR') + ' de ' +
+      total.toLocaleString('pt-BR') + ' pessoas');
+
+    if (!pronto) { setTimeout(indexarPep, 0); return; }
+
+    estado.pepEstado = 'pronto';
+    $('pepCarregando').hidden = true;
+    executarBuscaPep();
+    renderizarPep();
+    atualizarRecibo();
+  }
+
+  function mostrarProgressoPep(fracao, texto) {
+    $('pep').hidden = false;
+    $('pepCarregando').hidden = false;
+    $('pepProgresso').style.width = Math.round(fracao * 100) + '%';
+    $('pepCarregandoTexto').textContent = texto;
+  }
+
+  function executarBuscaPep() {
+    if (estado.pepEstado !== 'pronto' || estado.consulta.trim().length < 3) {
+      estado.pep = null;
+      return;
+    }
+    estado.pep = window.TriagemPep.triar(estado.consulta, estado.indicePep, {
+      corte: estado.corte
+    });
   }
 
   /* ---------- consultas salvas ---------- */
@@ -171,7 +252,9 @@
       total: achados.length,
       pontos: achados.length ? achados[0].pontos : 0,
       nome: achados.length ? achados[0].registro.nome : '',
-      ref: achados.length ? achados[0].registro.ref : ''
+      ref: achados.length ? achados[0].registro.ref : '',
+      pepNomes: estado.pep ? estado.pep.totalNomes : 0,
+      pepSobrenomes: estado.pep ? estado.pep.totalSobrenomes : 0
     };
 
     var atuais = lerSalvas().filter(function (c) {
@@ -197,8 +280,14 @@
           '<span class="salvas__n">' + String(i + 1).padStart(2, '0') + '</span>' +
           '<span class="salvas__nome">' + escapar(c.termo) + '</span>' +
           '<span class="salvas__quando">' + escapar(c.data) + ' · ' + escapar(c.hora) + '</span>' +
-          '<span class="salvas__saida salvas__saida--' + v.classe + '">' +
-            (v.classe === 'limpo' ? 'Nada consta' : c.total + ' achado(s) · ' + c.pontos + ' pts') +
+          '<span class="salvas__saidas">' +
+            '<span class="salvas__saida salvas__saida--' + v.classe + '">' +
+              (v.classe === 'limpo' ? 'CSNU: nada consta' : 'CSNU: ' + c.total + ' · ' + c.pontos + ' pts') +
+            '</span>' +
+            '<span class="salvas__saida salvas__saida--' + (c.pepNomes ? 'achado' : c.pepSobrenomes ? 'atencao' : 'limpo') + '">' +
+              (c.pepNomes ? 'PEP: ' + c.pepNomes + ' por nome'
+                          : c.pepSobrenomes ? 'PEP: sobrenome' : 'PEP: nada consta') +
+            '</span>' +
           '</span>' +
         '</button>' +
       '</li>';
@@ -250,6 +339,124 @@
       '</button>';
   }
 
+  /* ---------- renderização do PEP ---------- */
+
+  function periodo(v) {
+    var P = window.TriagemPep;
+    var ini = P.formatarData(v[2]);
+    var fim = v[3] ? P.formatarData(v[3]) : 'em aberto';
+    var txt = ini ? ini + ' a ' + fim : fim;
+    if (v[4]) txt += ' · carência até ' + P.formatarData(v[4]);
+    return txt;
+  }
+
+  function cartaoPep(item, posicao) {
+    var P = window.TriagemPep;
+    var termos = termosDaConsulta();
+    var v = item.vinculos[0];
+    var funcao = window.PEP_FUNCOES[v[0]] || '—';
+    var orgao = window.PEP_ORGAOS[v[1]] || '—';
+    var extras = item.vinculos.length - 1;
+
+    return '' +
+      '<div class="achado achado--pep pep-' + item.situacao + '" ' +
+        'style="animation-delay:' + Math.min(posicao * 26, 320) + 'ms">' +
+        '<span class="achado__nota">' +
+          '<b>' + item.pontos + '</b>' +
+          '<span>PONTOS</span>' +
+          '<span class="achado__barra"><i style="width:' + item.pontos + '%"></i></span>' +
+        '</span>' +
+        '<span class="achado__texto">' +
+          '<span class="achado__nome">' + destacar(item.nome, termos) + '</span>' +
+          '<span class="achado__linha">' +
+            '<span><em>CPF</em> ' + escapar(P.formatarCpf(item.cpf)) + '</span>' +
+            '<span><em>função</em> ' + escapar(funcao) + '</span>' +
+            '<span><em>órgão</em> ' + escapar(orgao) + '</span>' +
+          '</span>' +
+          '<span class="achado__linha">' +
+            '<span><em>período</em> ' + escapar(periodo(v)) + '</span>' +
+            (extras > 0
+              ? '<span class="achado__extras">+ ' + extras + ' outro(s) vínculo(s)</span>'
+              : '') +
+          '</span>' +
+        '</span>' +
+        '<span class="achado__lado">' +
+          '<span class="etiqueta etiqueta--nivel">' + P.ROTULO_SITUACAO[item.situacao] + '</span>' +
+        '</span>' +
+      '</div>';
+  }
+
+  function renderizarPep() {
+    var pep = estado.pep;
+    var temConsulta = estado.consulta.trim().length >= 3;
+    var caixa = $('pep');
+
+    if (estado.pepEstado !== 'pronto') return; // o progresso já está na tela
+
+    if (!temConsulta) {
+      caixa.hidden = true;
+      return;
+    }
+
+    caixa.hidden = false;
+    var nomes = pep ? pep.nomes : [];
+    var sobrenomes = pep ? pep.sobrenomes : [];
+
+    $('pepNomes').innerHTML = nomes.map(cartaoPep).join('');
+
+    var temSobrenome = sobrenomes.length > 0;
+    $('pepBlocoSobrenome').hidden = !temSobrenome;
+    if (temSobrenome) {
+      $('pepSobrenome').textContent = pep.sobrenomeConsulta;
+      $('pepSobrenomes').innerHTML = sobrenomes.map(cartaoPep).join('');
+      $('pepSobrenomeContagem').textContent =
+        pep.totalSobrenomes.toLocaleString('pt-BR') + ' pessoa(s)' +
+        (pep.totalSobrenomes > sobrenomes.length ? ' · exibindo as ' + sobrenomes.length + ' mais relevantes' : '');
+    }
+
+    $('pepVazio').hidden = nomes.length > 0 || temSobrenome;
+
+    var partes = [];
+    if (pep && pep.totalNomes) partes.push(pep.totalNomes.toLocaleString('pt-BR') + ' por nome');
+    if (pep && pep.totalSobrenomes) partes.push(pep.totalSobrenomes.toLocaleString('pt-BR') + ' por sobrenome');
+    $('pepContagem').textContent = partes.join(' · ');
+  }
+
+  /** Veredito PEP para o recibo. */
+  function vereditoPep() {
+    if (estado.pepEstado !== 'pronto') {
+      return { classe: 'neutro', selo: 'Base PEP carregando', detalhe:
+        'A triagem PEP entra assim que a base terminar de carregar.' };
+    }
+    var pep = estado.pep;
+    if (!pep || (!pep.totalNomes && !pep.totalSobrenomes)) {
+      return { classe: 'limpo', selo: 'Nada consta',
+        detalhe: 'Nenhuma pessoa exposta politicamente localizada para o nome consultado.' };
+    }
+    if (pep.totalNomes) {
+      var topo = pep.nomes[0];
+      var comum = pep.totalNomes > 50
+        ? ' Nome muito comum na base (' + pep.totalNomes.toLocaleString('pt-BR') +
+          ' pessoas) — a confirmação exige CPF.'
+        : '';
+      return {
+        classe: pep.nomes[0].pontos >= 90 ? 'achado' : 'atencao',
+        selo: 'Consta possível PEP',
+        detalhe: pep.totalNomes.toLocaleString('pt-BR') + ' pessoa(s) com nome semelhante. ' +
+          'Mais relevante: ' + topo.nome + ' — ' +
+          (window.PEP_FUNCOES[topo.vinculos[0][0]] || '') + ', ' +
+          (window.PEP_ORGAOS[topo.vinculos[0][1]] || '') + ' (' +
+          window.TriagemPep.ROTULO_SITUACAO[topo.situacao].toLowerCase() + ').' + comum
+      };
+    }
+    return {
+      classe: 'atencao', selo: 'Sobrenome de PEP',
+      detalhe: 'O sobrenome “' + pep.sobrenomeConsulta + '” aparece em ' +
+        pep.totalSobrenomes.toLocaleString('pt-BR') + ' pessoa(s) exposta(s) politicamente. ' +
+        'Coincidência de sobrenome não indica parentesco — verificar se há relação familiar ou societária.'
+    };
+  }
+
   function renderizar() {
     var achados = estado.resultados;
     var temConsulta = estado.consulta.trim().length >= 2;
@@ -257,6 +464,7 @@
     estadoInicial.hidden = temConsulta;
     cabeca.hidden = achados.length === 0;
     lista.innerHTML = achados.map(cartao).join('');
+    if (!temConsulta && estado.pepEstado === 'pronto') $('pep').hidden = true;
 
     if (achados.length) {
       var fortes = achados.filter(function (a) { return a.pontos >= 90; }).length;
@@ -284,6 +492,7 @@
   /* ---------- busca ---------- */
 
   var timer = null;
+  var timerPep = null;
 
   function agendarBusca() {
     clearTimeout(timer);
@@ -299,6 +508,14 @@
       corte: estado.corte
     });
     renderizar();
+
+    // a base PEP é 100x maior: só é varrida quando a digitação para
+    clearTimeout(timerPep);
+    timerPep = setTimeout(function () {
+      executarBuscaPep();
+      renderizarPep();
+      atualizarRecibo();
+    }, 260);
   }
 
   /* ---------- dossiê ---------- */
@@ -600,6 +817,9 @@
     ligarEventos();
     renderizar();
     campo.focus();
+
+    // a base PEP entra depois: 8,8 MB não podem atrasar a primeira pintura
+    setTimeout(carregarPep, 60);
   }
 
   document.addEventListener('DOMContentLoaded', iniciar);
