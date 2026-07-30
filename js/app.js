@@ -7,6 +7,14 @@
 
   var CHAVE_SALVAS = 'triagem:consultas';
   var MAX_SALVAS = 10;
+
+  /* ------------------------------------------------------------------
+     Datas no recibo — interruptor único.
+     false = esconde a data da consulta e a data de geração da base CSNU.
+     true  = volta a exibir as duas. Basta trocar esta linha.
+     Os campos continuam sendo preenchidos normalmente; só ficam ocultos.
+     ------------------------------------------------------------------ */
+  var MOSTRAR_DATAS = false;
   var URL_ONU = 'https://www.un.org/securitycouncil/content/un-sc-consolidated-list';
 
   var registros = window.LISTA_ONU || [];
@@ -126,6 +134,9 @@
     $('reciboHora').textContent = t.hora;
     $('reciboNome').textContent = termo;
     $('reciboBase').textContent = meta.geradoEm || '—';
+
+    $('reciboCampoData').hidden = !MOSTRAR_DATAS;
+    $('reciboBaseTexto').hidden = !MOSTRAR_DATAS;
 
     $('reciboCsnu').className = 'recibo__veredito veredito--' + vCsnu.classe;
     $('reciboSelo').textContent = vCsnu.selo;
@@ -802,6 +813,7 @@
     $('metaIndiv').textContent = meta.individuos || '—';
     $('metaEnt').textContent = meta.entidades || '—';
     $('metaData').textContent = meta.geradoEm || '—';
+    $('metaCampoData').hidden = !MOSTRAR_DATAS;
 
     var comites = {};
     registros.forEach(function (r) { comites[r.comite] = (comites[r.comite] || 0) + 1; });

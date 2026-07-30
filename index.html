@@ -30,7 +30,7 @@
       <div><dt>Registros</dt><dd id="metaTotal">—</dd></div>
       <div><dt>Indivíduos</dt><dd id="metaIndiv">—</dd></div>
       <div><dt>Entidades</dt><dd id="metaEnt">—</dd></div>
-      <div><dt>Base de</dt><dd id="metaData">—</dd></div>
+      <div id="metaCampoData"><dt>Base de</dt><dd id="metaData">—</dd></div>
     </dl>
   </div>
   <div class="topo__faixa" aria-hidden="true"></div>
@@ -99,7 +99,7 @@
 
     <div class="recibo__corpo">
       <div class="recibo__grade">
-        <div class="recibo__campo">
+        <div class="recibo__campo" id="reciboCampoData">
           <span>Data</span>
           <strong id="reciboData">—</strong>
         </div>
@@ -129,7 +129,8 @@
     </div>
 
     <footer class="recibo__rodape">
-      <span>Bases: Lista Consolidada do CSNU gerada em <b id="reciboBase">—</b> ·
+      <span>Bases: Lista Consolidada do CSNU<span
+              id="reciboBaseTexto"> gerada em <b id="reciboBase">—</b></span> ·
             PEP com <b id="reciboBasePep">—</b> pessoas (Portal da Transparência).</span>
       <button class="botao botao--mudo" type="button" id="btnImprimirRecibo">Imprimir consulta</button>
     </footer>

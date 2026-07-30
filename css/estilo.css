@@ -402,15 +402,19 @@ mark {
 
 .recibo__corpo { padding: 20px; }
 
+/* flex em vez de colunas fixas: a linha se reorganiza sozinha quando um dos
+   campos é ocultado (ver MOSTRAR_DATAS em js/app.js) */
 .recibo__grade {
-  display: grid;
-  grid-template-columns: 160px 160px 1fr;
-  gap: 18px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 30px;
   padding-bottom: 18px;
   border-bottom: 1px dashed var(--linha-forte);
 }
 
-.recibo__campo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.recibo__campo { display: flex; flex-direction: column; gap: 3px; min-width: 130px; }
+
+.recibo__campo--largo { flex: 1; min-width: 240px; }
 
 .recibo__campo span {
   font-family: var(--fonte-mono);
@@ -1102,8 +1106,7 @@ mark {
   .topo__meta { gap: 18px; }
   .palco { padding: 22px 16px 60px; }
   .console { padding: 18px; }
-  .recibo__grade { grid-template-columns: 1fr 1fr; }
-  .recibo__campo--largo { grid-column: 1 / -1; }
+  .recibo__campo--largo { flex-basis: 100%; }
   .achado { grid-template-columns: 52px 1fr; gap: 14px; padding: 13px 14px; }
   .achado__lado { grid-column: 2; flex-direction: row; align-items: center; flex-wrap: wrap; }
   .ficha { grid-template-columns: 1fr; }
